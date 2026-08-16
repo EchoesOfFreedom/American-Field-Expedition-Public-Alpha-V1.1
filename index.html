@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Echoes of Freedom: Gettysburg Field Expedition</title>
+<link rel="stylesheet" href="style.css">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#07111a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Gettysburg Expedition">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+</head>
+<body>
+
+<section id="opening" class="opening">
+ <div class="opening-card">
+  <p class="eyebrow">ECHOES OF FREEDOM • FULL CAMPAIGN ALPHA 0.1</p>
+  <h1>GETTYSBURG</h1><h2>FIELD EXPEDITION • LIVING BATTLEFIELD UPDATE</h2>
+  <p class="lead">Learn the battlefield. Explore the landmarks. Recover the evidence. Keep your field journal. Then prove what you know.</p>
+  <div class="video-frame">
+    <iframe title="Gettysburg National Military Park" src="https://www.nps.gov/media/video/embed.htm?id=8F6F09D7-1DD8-B71B-0B8D67E8E538BEB8" frameborder="0" scrolling="auto" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
+  </div>
+  <p class="source">Opening briefing • Gettysburg National Military Park • National Park Service</p>
+  <div class="phase-preview">
+   <div><b>PART I</b><span>Battlefield School</span></div>
+   <div><b>PART II</b><span>Relic Recovery</span></div>
+   <div><b>PART III</b><span>Evidence Tent</span></div>
+   <div><b>PART IV</b><span>Trivia Showdown</span></div>
+  </div>
+  <button id="campaignBtn" type="button">FULL ADVENTURE MAP</button><button id="begin">BEGIN GETTYSBURG EXPEDITION</button>
+  <button id="audioToggle" class="secondary">🔊 AUDIO ON</button>
+  <div id="resumeInfo"></div>
+ </div>
+</section>
+
+<div id="stableBadge">GAMEPLAY LOCKED • VISUAL REBUILD</div><header>
+ <div><b>ECHOES OF FREEDOM</b><span>GETTYSBURG • FIELD EXPEDITION</span></div>
+ <div class="hud"><span id="xp">0 XP</span><span id="tokens">🪙 0 TOKENS</span><span id="learned">0/8 LANDMARKS</span><span id="relicCount">0/6 RELICS</span><span id="saveState">✓ SAVED</span></div>
+</header>
+
+<div id="game"><div id="miniMapWrap" aria-label="Gettysburg minimap">
+  <div id="miniMapTitle">FIELD MAP</div>
+  <canvas id="miniMap" width="220" height="180"></canvas>
+</div>
+
+ <canvas id="c"></canvas>
+ <div id="mission"><b id="phaseTitle">PART I • BATTLEFIELD SCHOOL</b><span id="missionText">Visit and study all eight Gettysburg landmark stations.</span></div>
+ <div id="areaTag">Gettysburg Battlefield</div>
+ <div id="prompt" class="hidden">E • INVESTIGATE</div>
+ <div id="questHud"><b>FIELD QUEST</b><span id="questText">Report to Expedition Camp and investigate Gettysburg.</span></div><div id="controls">WASD Move • Arrows Camera • Q/E Camera • C Recenter • Shift Sprint • E Investigate • J Journal • M Map • 1–6 Tools • F Field Kit</div>
+ <div id="actionHint">E • INTERACT</div><div id="toolbelt">
+   <button data-tool="camera">1 📷<small>CAMERA</small></button>
+   <button data-tool="flashlight">2 🔦<small>LIGHT</small></button>
+   <button data-tool="shovel">3 ⛏️<small>SHOVEL</small></button>
+   <button data-tool="brush">4 🖌️<small>BRUSH</small></button>
+   <button data-tool="glass">5 🔎<small>INSPECT</small></button>
+   <button data-tool="binoculars">6 🔭<small>BINOCULARS</small></button>
+   <button id="fieldKitBtn">🎒<small>FIELD KIT</small></button>
+ </div>
+ <div id="toast" class="hidden"></div>
+
+ <div id="touchControls" class="touch hidden">
+  <div id="joyBase"><div id="joyKnob"></div></div>
+  <div class="touch-buttons">
+   <button id="touchInteract">E<small>INTERACT</small></button>
+   <button id="touchSprint">RUN</button>
+   <button id="touchJournal">J<small>JOURNAL</small></button>
+   <button id="touchKit">🎒<small>KIT</small></button>
+        <button id="camLeft">↶<small>CAM</small></button>
+        <button id="camCenter">◎<small>CENTER</small></button>
+        <button id="camRight">↷<small>CAM</small></button>
+  </div>
+ </div>
+</div>
+
+<div id="landmark" class="overlay hidden"><article class="wide">
+ <button class="x" data-close="landmark">×</button>
+ <p class="eyebrow" id="landmarkEra"></p><h2 id="landmarkTitle"></h2>
+ <div class="landmark-grid">
+   <div>
+    <img id="landmarkPhoto" class="landmark-photo" alt="">
+    <div id="photoCredit" class="credit"></div>
+   </div>
+   <div id="landmarkWriteup"></div>
+ </div>
+ <div id="landmarkVideo"></div>
+ <div class="journal-box">
+  <b>ECHOES FIELD JOURNAL</b>
+  <p id="journalPrompt"></p>
+  <textarea id="landmarkNote" placeholder="Write what you want to remember about this part of the battlefield..."></textarea>
+  <button id="saveLandmark">SAVE NOTE & RECORD LANDMARK</button>
+ </div>
+</article></div>
+
+
+
+
+<div id="npcOverlay" class="overlay hidden"><article class="npc-dialogue">
+<button class="x" data-close="npcOverlay">×</button>
+<div class="npc-nameplate"><span id="npcRole"></span><h2 id="npcName"></h2></div>
+<div class="npc-layout"><div id="npcPortrait">🧭</div><div><p id="npcText"></p><div id="npcChoices"></div></div></div>
+</article></div>
+<div id="questComplete" class="overlay hidden"><article class="center"><p class="eyebrow">SIDE INVESTIGATION COMPLETE</p><h2 id="questCompleteTitle"></h2><div class="badge">★</div><p id="questCompleteText"></p><button data-close="questComplete">RETURN TO FIELD</button></article></div>
+<div id="merchantOverlay" class="overlay hidden"><article class="wide merchant-card">
+<button class="x" data-close="merchantOverlay">×</button>
+<p class="eyebrow">EXPEDITION OUTFITTER</p>
+<h2>Field Supply Counter</h2>
+<p id="merchantGreeting">Trade Expedition Tokens earned by exploring, learning, recovering evidence, and completing side discoveries.</p>
+<div id="merchantGrid"></div>
+</article></div>
+<div id="shopOverlay" class="overlay hidden"><article class="wide"><button class="x" data-close="shopOverlay">×</button><p class="eyebrow">ECHOES EXPEDITION SUPPLY</p><h2>Field Supply Shop</h2><p>Spend Expedition XP earned through investigations. No real-money purchases.</p><div id="shopGrid"></div></article></div>
+<div id="buildingOverlay" class="overlay hidden"><article class="wide"><button class="x" data-close="buildingOverlay">×</button><p class="eyebrow">INTERIOR INVESTIGATION</p><h2 id="buildingTitle"></h2><div id="buildingScene"></div><p id="buildingText"></p><button id="buildingInspect">🔎 INVESTIGATE INTERIOR</button></article></div><div id="fieldKit" class="overlay hidden"><article class="wide">
+ <button class="x" data-close="fieldKit">×</button>
+ <p class="eyebrow">ECHOES FIELD KIT</p><h2>Adventure Tools</h2>
+ <p>Equip the right tool for the job. Some evidence cannot be recovered or understood until you use the correct tool.</p>
+ <div id="kitGrid"></div>
+ <div class="journal-box"><b>FIELD PACK</b><p id="packStatus"></p></div>
+</article></div>
+
+<div id="toolChallenge" class="overlay hidden"><article class="tool-challenge">
+ <p class="eyebrow" id="toolEyebrow">FIELD INVESTIGATION</p>
+ <h2 id="toolTitle"></h2><p id="toolText"></p>
+ <div id="toolWorkArea"><div id="toolTarget"></div><div id="toolProgress"><span></span></div></div>
+ <div id="toolHint"></div>
+ <button id="toolAction">USE TOOL</button>
+ <button id="toolCancel" class="secondary">BACK TO FIELD</button>
+</article></div>
+
+<div id="relicReveal" class="overlay hidden"><article class="relic-reveal">
+ <p class="eyebrow">RELIC RECOVERY</p><h2 id="relicTitle"></h2>
+ <img id="relicImage" class="relic-photo" alt="">
+ <p id="relicText"></p>
+ <div class="warning">Educational simulation: never remove artifacts from protected battlefield land. These recoveries represent documented museum/archaeological evidence.</div>
+ <button id="relicContinue">CARRY TO EXPEDITION TENT</button>
+</article></div>
+
+<div id="tent" class="overlay hidden"><article class="wide">
+ <button class="x" data-close="tent">×</button>
+ <p class="eyebrow">ECHOES EXPEDITION TENT</p><h2>Gettysburg Evidence Table</h2>
+ <p>Bring recovered relics here. Deposit each object, study the evidence, and unlock the final battlefield reconstruction.</p>
+ <div id="tentGrid"></div>
+ <div id="tentPuzzle"></div>
+</article></div>
+
+<div id="mapModal" class="overlay hidden"><article class="wide">
+ <button class="x" data-close="mapModal">×</button>
+ <p class="eyebrow">FIELD MAP</p><h2>Gettysburg Investigation Map</h2>
+ <img src="assets/field_map.jpg" class="field-map" alt="Gettysburg field map">
+ <div id="mapStatus"></div>
+</article></div>
+
+<div id="journal" class="overlay hidden"><article class="wide">
+ <button class="x" data-close="journal">×</button>
+ <div class="journal-head"><div><p class="eyebrow">ECHOES FIELD JOURNAL</p><h2>Gettysburg</h2></div><b id="journalXP"></b></div>
+ <nav id="tabs">
+  <button data-tab="landmarks" class="active">Landmarks</button>
+  <button data-tab="notes">My Notes</button>
+  <button data-tab="relics">Relics</button>
+  <button data-tab="timeline">Timeline</button>
+  <button data-tab="progress">Progress</button>
+ </nav>
+ <div id="journalBody"></div>
+</article></div>
+
+<div id="quizShow" class="overlay hidden quiz-show">
+ <div class="show-stage">
+   <div class="show-header">
+    <p class="eyebrow">ECHOES FIELD HISTORIAN SHOWDOWN</p>
+    <div id="lives">❤️ ❤️ ❤️</div>
+   </div>
+   <div class="podium-zone">
+    <div class="contestant">
+      <div class="avatar"><div class="hat"></div><div class="head"></div><div class="body"></div></div>
+      <div class="podium"><span>HISTORIAN</span><b id="showScore">0 / 10</b></div>
+    </div>
+    <div class="question-board">
+      <div id="showCategory">GETTYSBURG</div>
+      <h2 id="showQuestion"></h2>
+      <div id="showAnswers"></div>
+      <div id="showFeedback"></div>
+    </div>
+   </div>
+ </div>
+</div>
+
+<div id="victory" class="overlay hidden"><article class="center">
+ <p class="eyebrow">GETTYSBURG COMPLETE</p><h1>FIELD HISTORIAN</h1>
+ <div class="badge">★</div><p>You learned the battlefield, documented eight major locations, recovered and analyzed six relics, and survived the Gettysburg Trivia Showdown.</p>
+ <h2 id="victoryXP"></h2>
+ <button data-close="victory">RETURN TO BATTLEFIELD</button>
+</article></div>
+
+<div id="failure" class="overlay hidden"><article class="center failure">
+ <p class="eyebrow">EXPEDITION FAILED</p><h1>OUT OF LIVES</h1>
+ <p>The Gettysburg Field Historian challenge requires ten correct answers before losing all three lives.</p>
+ <p>Your notes and knowledge are your tools—but the level must now be restarted.</p>
+ <button id="restartLevel">RESTART GETTYSBURG</button>
+</article></div>
+
+<audio id="music" src="assets/adventure_score.wav?v=1.6" type="audio/wav" preload="auto" loop></audio>
+<audio id="pickupSound" src="assets/pickup.wav?v=1.6" type="audio/wav" preload="auto"></audio>
+<audio id="successSound" src="assets/success.wav?v=1.6" type="audio/wav" preload="auto"></audio>
+<audio id="clickSound" src="assets/click.wav?v=1.6" type="audio/wav" preload="auto"></audio>
+
+<div id="campaignOverlay" class="overlay hidden">
+  <article class="campaign-card">
+    <button class="x" data-close="campaignOverlay">×</button>
+    <p class="eyebrow">ECHOES OF FREEDOM</p>
+    <h2>FIELD JOURNAL ADVENTURES</h2>
+    <p class="campaign-intro">Travel across America through the places explored by Echoes of Freedom. Every expedition teaches differently—battlefield tactics, archaeology, engineering, evidence analysis, navigation, reconstruction, rescue missions, museum curation, and more.</p>
+    <div class="campaign-top">
+      <div><b id="campaignProgress">1 / 46 expeditions available</b><span>Campaign progress is saved on this device.</span></div>
+      <button id="continueCampaign">CONTINUE EXPEDITION</button>
+    </div>
+    <div id="campaignGrid"></div>
+  </article>
+</div>
+<script src="campaign.js"></script>
+<script src="game.js"></script>
+</body></html>
